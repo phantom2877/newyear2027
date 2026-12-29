@@ -71,7 +71,7 @@ button:active{transform:scale(.96)}
  <div class="small">CONNECTION ESTABLISHED</div>
  <div id="message">Для тебя приготовлено кое-что особенное...</div>
  <button onclick="start()">ОТКРЫТЬ ПОСЛАНИЕ ✨</button>
- <button onclick="music()">♫ МУЗЫКА</button>
+ <button onclick="music()">♫ DIAMANT — ВКЛЮЧИТЬ</button>
  <div class="footer">MADE WITH A LITTLE MAGIC ❤️</div>
 </main>
 
@@ -116,29 +116,27 @@ async function start(){
  running=false;
 }
 
-let audio=null,playing=false,timer=null;
-function music(){
- if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- if(audio.state==='suspended')audio.resume();
- playing=!playing;
- if(playing){
-  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,392];
-  let i=0;
-  timer=setInterval(()=>{
-   if(!playing)return;
-   const o=audio.createOscillator();
-   const g=audio.createGain();
-   o.type='sine';
-   o.frequency.value=notes[i++%notes.length];
-   g.gain.setValueAtTime(.0001,audio.currentTime);
-   g.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.08);
-   g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+1);
-   o.connect(g);g.connect(audio.destination);
-   o.start();o.stop(audio.currentTime+1);
-  },420);
- }else clearInterval(timer);
-}
 
+const song=new Audio('Diamant%20-%20Rammstein.mp3');
+song.loop=true;
+song.volume=0.65;
+let playing=false;
+
+async function music(){
+ if(!playing){
+  try{
+   await song.play();
+   playing=true;
+   document.querySelectorAll('button')[1].textContent='♫ ОСТАНОВИТЬ DIAMANT';
+  }catch(e){
+   document.getElementById('message').textContent='Нажми ещё раз, чтобы включить музыку ❤️';
+  }
+ }else{
+  song.pause();
+  playing=false;
+  document.querySelectorAll('button')[1].textContent='♫ DIAMANT — ВКЛЮЧИТЬ';
+ }
+}
 const canvas=document.getElementById('particles');
 const ctx=canvas.getContext('2d');
 let w,h,parts=[];
